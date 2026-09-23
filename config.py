@@ -19,6 +19,16 @@ load_dotenv()
 SCOPES = ["https://www.googleapis.com/auth/gmail.modify"]
 
 # ---------------------------------------------------------------------------
+# Gmail Labels
+# ---------------------------------------------------------------------------
+
+# Label to mark emails processed by the AI automation system.
+PROCESSED_LABEL_NAME = "AI_HANDLED"
+
+# Label for emails that require human review (future use).
+REVIEW_LABEL_NAME = "REVIEW_NEEDED"
+
+# ---------------------------------------------------------------------------
 # Gemini AI API key — loaded from the .env file, never hardcoded here.
 # Set GEMINI_API_KEY=<your_key> in your .env file.
 # ---------------------------------------------------------------------------
@@ -36,7 +46,7 @@ if not GEMINI_API_KEY:
 
 # When True  → emails are sent immediately via the Gmail API.
 # When False → a local draft is created instead (safe for testing).
-SEND_EMAILS = False
+# SEND_EMAILS = False
 
 # When True  → Gemini AI is used to classify each email as RFQ / NOT_RFQ.
 # When False → falls back to simple keyword matching (faster, less accurate).
@@ -64,7 +74,17 @@ DRY_RUN = False
 COMPANY_DOMAINS = [
     "themarketinghouse.in",
     "cmppcb.com",
-    "phntechnology.com"
+    "phntechnology.com",
+    "@beelogistics.com",
+    "@dartglobal.com",
+    "@aquaair-logistics.com",
+    "@FedEx.com",
+    "@DHL.com",
+    "@seashellgroup.in",
+    "@kampati.in",
+    "@apexalchemytraders.com",
+    "@quantbulls.com",
+    "@circuitcraftcomponent.com"
 ]
 
 # ---------------------------------------------------------------------------

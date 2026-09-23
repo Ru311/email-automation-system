@@ -43,6 +43,8 @@ def classify_email(email_text: str) -> dict:
             ### Mark as NOT_RFQ if ANY of these apply:
             - Thanking for a quote
             - Reminding about past requests
+            - Request is already being processed
+            - Someone has acknowledged the request
             - Sending PO, invoice, payment, or confirmation
             - General inquiry without asking price
             - Internal email
