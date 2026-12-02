@@ -17,6 +17,7 @@ def handle_rfq(
     thread_id: str,
     sender_name: str,
     processed_label_id: str,
+    review_needed: bool,
 ) -> None:
     """Handle a confirmed RFQ: forward, label, and track.
 
@@ -26,9 +27,10 @@ def handle_rfq(
         thread_id: ID of the email thread.
         sender_name: Display name of the sender.
         processed_label_id: Gmail label ID for processed emails.
+        review_needed: Flag indicating if review is needed.
     """
     # Forward email to team
-    forward_email(service, message_id, sender_name)
+    forward_email(service, message_id, sender_name, review_needed)
     logger.info("Forwarded email (review flow)")
 
     # Label thread as processed

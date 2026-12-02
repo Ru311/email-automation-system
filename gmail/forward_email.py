@@ -1,7 +1,7 @@
 from utils.logger import logger
 
 
-def forward_email(service, message_id, sender_name):
+def forward_email(service, message_id, sender_name, review_needed=False):
     """Forward a message while preserving the original content and attachments."""
 
     import base64
@@ -183,6 +183,12 @@ def forward_email(service, message_id, sender_name):
     # =========================
     if DRY_RUN:
         logger.info("Creating draft for forwarded message")
+        return service.users().drafts().create(
+            userId="me",
+            body={"message": {"raw": raw}}
+        ).execute()
+    elif review_needed:
+        logger.info("Creating draft for review)")
         return service.users().drafts().create(
             userId="me",
             body={"message": {"raw": raw}}

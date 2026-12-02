@@ -122,13 +122,20 @@ def run_email_pipeline(service, config: dict | None = None) -> None:
             sender_email=sender_email,
         )
 
+        # decide label for the mail
+        if decision.is_rfq:
+            label_id = processed_label_id
+        else:
+            label_id = review_label_id
+
         # Handle the RFQ
         handle_rfq(
             service=service,
             message_id=message_id,
             thread_id=thread_id,
             sender_name=sender_name,
-            processed_label_id=processed_label_id,
+            processed_label_id=label_id,
+            review_needed= not decision.is_rfq
         )
 
 

@@ -102,6 +102,7 @@ def process_email(
     # Check 4: AI classification
     ai_result = None
     is_rfq = False
+    classification = None
 
     if USE_AI_CLASSIFICATION:
         logger.info("%s [AI] Sending email to classifier", context)
@@ -109,17 +110,28 @@ def process_email(
         email_text = format_email_for_ai(email)
         ai_result = classify_email(email_text)
 
-        is_rfq = ai_result.get("is_rfq", False)
+        classification = ai_result.get("classification")
         ai_reason = ai_result.get("reason", "No reason provided")
 
         logger.info("%s [AI] RFQ=%s | Reason=%s", context, is_rfq, ai_reason)
 
-    if not is_rfq:
+    if classification == "NOT_RFQ" or classification is None:
         reason = "Not classified as RFQ by AI"
         logger.info("%s [FAIL] %s", context, reason)
         logger.info("----------------------------------------------")
         return EmailProcessingDecision(
             should_process=False,
+            reason=reason,
+            is_rfq=False,
+            ai_result=ai_result,
+        )
+
+    elif classification == "REVIEW_NEEDED":
+        reason = "Review Needed by company domain"
+        logger.info("%s [Review Needed] %s", context, reason)
+        logger.info("----------------------------------------------")
+        return EmailProcessingDecision(
+            should_process=True,
             reason=reason,
             is_rfq=False,
             ai_result=ai_result,
