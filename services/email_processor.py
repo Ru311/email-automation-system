@@ -68,7 +68,7 @@ def process_email(
     # Check 1: Thread length must be exactly 1
     # Exception: Allow exhibition-related emails with short threads
     if thread_length != 1:
-        if "A slightly unusual request — CMP PCB ( The Marketing House ) Vendor Code BEFORE Price Approval" in subject and thread_length < 3:
+        if "CMP PCB -Your Trusted PCB" in subject and thread_length < 3:
             logger.info("[INFO] Thread with Exhibition :: %s", context)
         else:
             reason = f"Thread length {thread_length} (expected 1)"
