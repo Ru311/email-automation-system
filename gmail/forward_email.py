@@ -183,19 +183,32 @@ def forward_email(service, message_id, sender_name, review_needed=False):
     # =========================
     if DRY_RUN:
         logger.info("Creating draft for forwarded message")
-        return service.users().drafts().create(
+        service.users().drafts().create(
             userId="me",
             body={"message": {"raw": raw}}
         ).execute()
+        return None
+
     elif review_needed:
-        logger.info("Creating draft for review)")
-        return service.users().drafts().create(
+        logger.info("Creating draft for review")
+        service.users().drafts().create(
             userId="me",
             body={"message": {"raw": raw}}
         ).execute()
+        return None
+
     else:
         logger.info("Sending forwarded message")
-        return service.users().messages().send(
+        response = service.users().messages().send(
             userId="me",
             body={"raw": raw}
         ).execute()
+
+        forwarded_thread_id = response.get("threadId")
+
+        logger.info(
+            "Forwarded email successfully. New Thread ID=%s",
+            forwarded_thread_id
+        )
+
+        return forwarded_thread_id

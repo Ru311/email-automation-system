@@ -124,6 +124,7 @@ def run_email_pipeline(service, config: dict | None = None) -> None:
         )
         
         # Persist confirmed RFQs and their original emails
+        rfq_id = None
         if decision.is_rfq:
             rfq_id = create_rfq(
                 title=subject,
@@ -159,7 +160,8 @@ def run_email_pipeline(service, config: dict | None = None) -> None:
             thread_id=thread_id,
             sender_name=sender_name,
             processed_label_id=label_id,
-            review_needed= not decision.is_rfq
+            review_needed= not decision.is_rfq,
+            rfq_id=rfq_id,
         )
 
 

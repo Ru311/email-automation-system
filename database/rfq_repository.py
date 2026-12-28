@@ -98,3 +98,23 @@ def get_rfq_by_id(rfq_id):
 
         row = result.mappings().first()
         return dict(row) if row else None
+
+
+def update_forwarded_thread_id(rfq_id, forwarded_thread_id):
+    """Save the Gmail thread ID created when an RFQ is forwarded."""
+
+    with engine.begin() as conn:
+        result = conn.execute(
+            text("""
+                UPDATE rfqs
+                SET forwarded_thread_id = :forwarded_thread_id,
+                    updated_at = NOW()
+                WHERE rfq_id = :rfq_id
+            """),
+            {
+                "rfq_id": rfq_id,
+                "forwarded_thread_id": forwarded_thread_id,
+            },
+        )
+
+        return result.rowcount > 0
