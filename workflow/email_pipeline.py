@@ -8,7 +8,7 @@ This module orchestrates the complete email processing workflow:
 5. Track processing status
 """
 
-from databse.insert_msg_id import mark_processed
+from database.insert_msg_id import mark_processed
 from gmail.fetch_emails import fetch_last_day_emails
 from gmail.labels import get_or_create_label
 from gmail.parse_email import parse_email, parse_thread
@@ -19,7 +19,8 @@ from utils.email_tracker import is_processed, save_processed_email
 from utils.sender_helper import get_sender_name
 from utils.thread_tracker import is_thread_processed, save_processed_thread
 from utils.logger import logger
-
+from database.rfq_repository import create_rfq
+from database.emails_repository import save_email
 
 def run_email_pipeline(service, config: dict | None = None) -> None:
     """Run the complete email processing pipeline.
@@ -121,6 +122,29 @@ def run_email_pipeline(service, config: dict | None = None) -> None:
             ai_sender_name=ai_sender_name,
             sender_email=sender_email,
         )
+        
+        # Persist confirmed RFQs and their original emails
+        if decision.is_rfq:
+            rfq_id = create_rfq(
+                title=subject,
+                customer_email=sender_email,
+                customer_name=sender_name,
+                customer_thread_id=thread_id,
+                origin_message_id=message_id,
+            )
+
+            save_email(
+                message_id=message_id,
+                rfq_id=rfq_id,
+                thread_id=thread_id,
+                sender=sender_email,
+                recipients=email.get("to"),
+                subject=subject,
+                body_text=body,
+                classification="RFQ",
+            )
+
+            logger.info("RFQ saved successfully. RFQ ID=%s", rfq_id)
 
         # decide label for the mail
         if decision.is_rfq:
